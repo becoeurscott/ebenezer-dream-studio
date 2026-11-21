@@ -106,7 +106,7 @@ Link to these from your app store listings.
 
 ## 📧 Contact
 
-Update the email address `hello@dreamstudio.dev` in all files to your real email.
+Update the email address `contact@ebenezerdreamstudio.com` in all files to your real email.
 
 ---
 
