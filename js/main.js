@@ -1,37 +1,25 @@
 /* ============================================
    EBENEZER DREAM STUDIO — Main JavaScript
-   Navigation, Theme, Animations, Interactions
+   Navigation, Clock, Animations, Interactions
    ============================================ */
 
 document.addEventListener('DOMContentLoaded', () => {
-  initTheme();
+  initClock();
   initNavigation();
   initScrollAnimations();
   initSmoothScroll();
   initActiveNavLinks();
 });
 
-/* --- Theme Toggle (Dark / Light) --- */
-function initTheme() {
-  const toggle = document.getElementById('theme-toggle');
-  if (!toggle) return;
-
-  // Check saved preference or system preference
-  const savedTheme = localStorage.getItem('eds-theme');
-  if (savedTheme) {
-    document.documentElement.setAttribute('data-theme', savedTheme);
-  }
-  // If no saved theme, let CSS handle via prefers-color-scheme
-
-  toggle.addEventListener('click', () => {
-    const current = document.documentElement.getAttribute('data-theme');
-    const isDark = current === 'dark' || 
-      (!current && window.matchMedia('(prefers-color-scheme: dark)').matches);
-    
-    const newTheme = isDark ? 'light' : 'dark';
-    document.documentElement.setAttribute('data-theme', newTheme);
-    localStorage.setItem('eds-theme', newTheme);
-  });
+/* --- Live clock + year (hero / footer meta) --- */
+function initClock() {
+  const clocks = document.querySelectorAll('[data-clock]');
+  document.querySelectorAll('[data-year]').forEach(el => { el.textContent = new Date().getFullYear(); });
+  if (!clocks.length) return;
+  const fmt = new Intl.DateTimeFormat('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
+  const tick = () => { const t = fmt.format(new Date()); clocks.forEach(el => { el.textContent = t; }); };
+  tick();
+  setInterval(tick, 1000);
 }
 
 /* --- Navigation --- */

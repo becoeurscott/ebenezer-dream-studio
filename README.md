@@ -1,6 +1,6 @@
-# Ebenezer Dream Studio — Portfolio Website
+# Ebenezer Dream Studio LLC — Studio Website
 
-A minimal, elegant portfolio website for showcasing apps, projects, and services.
+The website of Ebenezer Dream Studio LLC: a dark, editorial studio site (oversized type, full-bleed hero, numbered services, FAQ) showcasing our apps, projects and services.
 
 ## 🚀 Quick Start
 
@@ -66,19 +66,13 @@ npm run serve
 Search and replace "Ebenezer Dream Studio" and "EDS" across all HTML files.
 
 ### Change Colors
-Edit the CSS custom properties in `css/style.css`:
-```css
-:root {
-  --accent: #4f46e5;        /* Change primary accent color */
-  --accent-hover: #4338ca;   /* Darker version for hover */
-}
-```
+Edit the design tokens at the top of `css/style.css` (`--bg`, `--text`, `--line`, ...). The site is dark-only.
 
 ### Change Fonts
-Update the Google Fonts import at the top of `css/style.css`.
+The site uses Switzer (Fontshare). Update the `@import` at the top of `css/style.css` and `--font`.
 
-### Dark/Light Mode
-The site automatically respects system preferences and also has a manual toggle.
+### Hero image
+The homepage hero uses `assets/images/hero-portrait.jpg` (2400px wide). Replace it with any landscape photo of similar size.
 
 ## 🌐 Deployment
 
@@ -116,4 +110,4 @@ Update the email address `hello@dreamstudio.dev` in all files to your real email
 
 ---
 
-Built with ❤️ by Ebenezer Dream Studio
+Built with ❤️ by Ebenezer Dream Studio LLC
