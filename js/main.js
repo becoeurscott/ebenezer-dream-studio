@@ -9,6 +9,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initScrollAnimations();
   initSmoothScroll();
   initActiveNavLinks();
+  if (document.querySelector('link[href$="css/style.css"]')) initMotion();
 });
 
 /* --- Live clock + year (hero / footer meta) --- */
@@ -121,4 +122,195 @@ function initActiveNavLinks() {
       link.classList.add('active');
     }
   });
+}
+
+/* ============================================
+   MOTION — recreates the Ekon/Framer template animations
+   ============================================ */
+function initMotion() {
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  initRollLabels();
+  if (reduce) return;
+  initBlurReveal();
+  initManifestoFill();
+  initHeroParallax();
+  initWorksTicker();
+  initFooterTicker();
+}
+
+/* Split the text inside el into word spans (keeps <br>, <sup>, icons); returns the spans */
+function splitWords(el, cls) {
+  const spans = [];
+  const walk = node => {
+    [...node.childNodes].forEach(child => {
+      if (child.nodeType === 3) {
+        const parts = child.textContent.split(/(\s+)/);
+        const frag = document.createDocumentFragment();
+        parts.forEach(part => {
+          if (!part) return;
+          if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(part)); return; }
+          const span = document.createElement('span');
+          span.className = cls;
+          span.textContent = part;
+          frag.appendChild(span);
+          spans.push(span);
+        });
+        child.replaceWith(frag);
+      } else if (child.nodeType === 1 && !['BR', 'SUP', 'I', 'SVG'].includes(child.tagName.toUpperCase())) {
+        walk(child);
+      }
+    });
+  };
+  walk(el);
+  return spans;
+}
+
+/* Button / nav label rolls up on hover */
+function initRollLabels() {
+  document.querySelectorAll('.btn, .nav-links a').forEach(el => {
+    const textNode = [...el.childNodes].find(n => n.nodeType === 3 && n.textContent.trim());
+    if (!textNode) return;
+    const label = textNode.textContent.trim();
+    const roll = document.createElement('span');
+    roll.className = 'roll';
+    roll.innerHTML = '<span></span><span aria-hidden="true"></span>';
+    roll.children[0].textContent = label;
+    roll.children[1].textContent = label;
+    textNode.replaceWith(roll);
+  });
+}
+
+/* Headings blur in word by word when they enter the viewport */
+function initBlurReveal() {
+  const targets = document.querySelectorAll('.section-title, .service-row-title, .cta-title, .page-hero h1, .detail-hero h1');
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add('in');
+      io.unobserve(entry.target);
+    });
+  }, { threshold: 0.2 });
+  targets.forEach(el => {
+    splitWords(el, 'bw').forEach((w, i) => w.style.setProperty('--i', i));
+    el.classList.add('blur-reveal');
+    io.observe(el);
+  });
+}
+
+/* Manifesto words light up as the paragraph scrolls through the viewport */
+function initManifestoFill() {
+  const el = document.querySelector('.manifesto');
+  if (!el) return;
+  el.classList.remove('fade-in');
+  const words = splitWords(el, 'mw');
+  let ticking = false;
+  const update = () => {
+    ticking = false;
+    const r = el.getBoundingClientRect();
+    const vh = window.innerHeight;
+    const p = Math.min(1, Math.max(0, (vh * 0.85 - r.top) / (r.height + vh * 0.35)));
+    const lit = Math.round(p * words.length);
+    words.forEach((w, i) => w.classList.toggle('on', i < lit));
+  };
+  window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  window.addEventListener('resize', update);
+  update();
+}
+
+/* Hero photo drifts slower than the page */
+function initHeroParallax() {
+  const hero = document.querySelector('.hero');
+  const media = document.querySelector('.hero-media');
+  if (!hero || !media) return;
+  let ticking = false;
+  const update = () => {
+    ticking = false;
+    const y = window.scrollY;
+    if (y > hero.offsetHeight) return;
+    media.style.transform = `translate3d(0, ${y * 0.3}px, 0)`;
+  };
+  window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+}
+
+/* Works rail becomes an endless, draggable ticker */
+function initWorksTicker() {
+  const rail = document.querySelector('.works-rail');
+  if (!rail) return;
+  const tiles = [...rail.querySelectorAll('.work-tile')];
+  if (!tiles.length) return;
+  tiles.forEach(t => t.classList.remove('fade-in', 'fade-in-delay-1', 'fade-in-delay-2', 'fade-in-delay-3', 'fade-in-delay-4'));
+  const track = document.createElement('div');
+  track.className = 'works-track';
+  tiles.forEach(t => track.appendChild(t));
+  const copies = 3; // enough to cover wide screens
+  for (let c = 0; c < copies; c++) {
+    tiles.forEach(t => {
+      const clone = t.cloneNode(true);
+      clone.setAttribute('aria-hidden', 'true');
+      clone.tabIndex = -1;
+      track.appendChild(clone);
+    });
+  }
+  rail.appendChild(track);
+  rail.classList.add('is-ticker', 'fade-in');
+  const io = new IntersectionObserver(entries => {
+    if (entries[0].isIntersecting) { rail.classList.add('visible'); io.disconnect(); }
+  }, { threshold: 0.1 });
+  io.observe(rail);
+
+  let offset = 0, last = performance.now(), hover = false, dragging = false, startX = 0, startOffset = 0, moved = 0;
+  const speed = 40; // px per second, like the template
+  const measure = () => track.scrollWidth / (copies + 1);
+  let loopWidth = measure();
+  window.addEventListener('resize', () => { loopWidth = measure(); });
+  window.addEventListener('load', () => { loopWidth = measure(); });
+  const wrap = () => {
+    if (!loopWidth) return;
+    while (offset <= -loopWidth) offset += loopWidth;
+    while (offset > 0) offset -= loopWidth;
+  };
+  const frame = now => {
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    if (!dragging && !hover) offset -= speed * dt;
+    wrap();
+    track.style.transform = `translate3d(${offset}px, 0, 0)`;
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+
+  rail.addEventListener('mouseenter', () => { hover = true; });
+  rail.addEventListener('mouseleave', () => { hover = false; });
+  rail.addEventListener('pointerdown', e => {
+    dragging = true; moved = 0; startX = e.clientX; startOffset = offset;
+    rail.classList.add('dragging');
+  });
+  window.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    moved = Math.abs(e.clientX - startX);
+    offset = startOffset + (e.clientX - startX);
+  });
+  const end = () => { dragging = false; rail.classList.remove('dragging'); };
+  window.addEventListener('pointerup', end);
+  window.addEventListener('pointercancel', end);
+  // A drag should not open the tile underneath
+  rail.addEventListener('click', e => { if (moved > 5) { e.preventDefault(); moved = 0; } }, true);
+  rail.addEventListener('dragstart', e => e.preventDefault());
+}
+
+/* Giant footer wordmark scrolls as a banner */
+function initFooterTicker() {
+  const giant = document.querySelector('.footer-giant');
+  if (!giant) return;
+  const text = giant.textContent.trim();
+  const track = document.createElement('div');
+  track.className = 'footer-giant-track';
+  for (let i = 0; i < 4; i++) {
+    const s = document.createElement('span');
+    s.textContent = text;
+    track.appendChild(s);
+  }
+  giant.textContent = '';
+  giant.appendChild(track);
+  giant.classList.add('is-ticker');
 }
