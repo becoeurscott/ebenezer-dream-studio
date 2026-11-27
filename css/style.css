@@ -396,6 +396,47 @@ h1, h2, h3, h4, h5, h6 {
 }
 .work-tile:hover .work-tile-desc { max-height: 80px; opacity: 1; }
 
+/* --- Brand & Design gallery (masonry) --- */
+.gallery { columns: 3; column-gap: 8px; }
+.gallery-item {
+  position: relative;
+  margin: 0 0 8px;
+  break-inside: avoid;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--bg-card);
+}
+.gallery-item img {
+  width: 100%; height: auto; display: block;
+  transition: transform 0.9s var(--ease);
+}
+.gallery-item:hover img { transform: scale(1.04); }
+.gallery-item figcaption {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  padding: 40px 16px 14px;
+  background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.8) 100%);
+  font-size: 15px; font-weight: 700; text-transform: uppercase; letter-spacing: -0.02em;
+  opacity: 0; transform: translateY(8px);
+  transition: opacity 0.4s ease, transform 0.5s var(--ease);
+}
+.gallery-item figcaption span {
+  display: block; font-size: 11px; font-weight: 600; letter-spacing: 0.04em;
+  color: rgba(255,255,255,0.7); margin-bottom: 2px;
+}
+.gallery-item:hover figcaption { opacity: 1; transform: none; }
+@media (hover: none) { .gallery-item figcaption { opacity: 1; transform: none; } }
+@media (max-width: 1024px) { .gallery { columns: 2; } }
+@media (max-width: 520px) { .gallery { columns: 1; } }
+
+/* Hero portrait has a black backdrop: show it whole on wide screens */
+@media (min-width: 769px) {
+  .hero-media img { object-fit: contain; object-position: center bottom; }
+  .hero-center { justify-content: flex-end; padding-bottom: max(130px, 15vh); }
+}
+@media (max-width: 768px) {
+  .hero-center { justify-content: flex-end; padding-bottom: 150px; }
+}
+
 /* --- Services (numbered rows) --- */
 .services-list { border-top: 1px solid var(--line); }
 .service-row {
