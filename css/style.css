@@ -834,6 +834,27 @@ h1, h2, h3, h4, h5, h6 {
 @keyframes introUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
 .hero-media { will-change: transform; }
 
+/* Typing loop headline: prefix + phrases typed, deleted and retyped */
+.typing-loop {
+  display: grid;
+  margin-bottom: var(--space-2xl);
+  font-size: clamp(30px, 5.6vw, 88px);
+  font-weight: 700;
+  letter-spacing: -0.05em;
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.typing-loop > * { grid-area: 1 / 1; }
+.typing-loop .tl-ghost { visibility: hidden; }
+.typing-loop .tl-typed { color: #fff; }
+.typing-loop .tl-cursor { color: #fff; font-weight: 300; margin-left: 0.04em; animation: tlBlink 1s steps(1) infinite; }
+.typing-loop .tl-sr {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+@keyframes tlBlink { 50% { opacity: 0; } }
+
 /* Manifesto: words fill from dim to white as you scroll */
 .manifesto .mw { color: rgba(255,255,255,0.25); transition: color 0.35s ease; }
 .manifesto .mw.on { color: #fff; }

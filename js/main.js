@@ -130,6 +130,7 @@ function initActiveNavLinks() {
 function initMotion() {
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   initRollLabels();
+  initTypingLoop(reduce);
   if (reduce) return;
   initBlurReveal();
   initManifestoFill();
@@ -177,6 +178,63 @@ function initRollLabels() {
     roll.children[0].textContent = label;
     roll.children[1].textContent = label;
     textNode.replaceWith(roll);
+  });
+}
+
+/* Typing loop (after the TypingLoopText Framer component by Joviseo):
+   types each phrase after a fixed prefix, pauses, deletes it, moves on. */
+function initTypingLoop(reduce) {
+  const TYPE = 70, DELETE = 40, PAUSE = 1500, NEXT = 250;
+  document.querySelectorAll('.typing-loop').forEach(el => {
+    const prefix = el.dataset.typingPrefix || '';
+    let phrases;
+    try { phrases = JSON.parse(el.dataset.typingPhrases || '[]').filter(Boolean); } catch (e) { phrases = []; }
+    if (!phrases.length) return;
+    const chars = phrases.map(p => Array.from(p));
+    const longest = phrases.reduce((a, b) => (Array.from(b).length > Array.from(a).length ? b : a));
+
+    el.textContent = '';
+    const sr = document.createElement('span');
+    sr.className = 'tl-sr';
+    sr.textContent = prefix + phrases[0];
+    const ghost = document.createElement('span');
+    ghost.className = 'tl-ghost';
+    ghost.setAttribute('aria-hidden', 'true');
+    ghost.textContent = prefix + longest + '|';
+    const line = document.createElement('span');
+    line.setAttribute('aria-hidden', 'true');
+    const typed = document.createElement('span');
+    typed.className = 'tl-typed';
+    const cursor = document.createElement('span');
+    cursor.className = 'tl-cursor';
+    cursor.textContent = '|';
+    line.append(prefix, typed, cursor);
+    el.append(sr, ghost, line);
+
+    if (reduce) { typed.textContent = phrases[0]; return; }
+
+    let index = 0, count = 0, deleting = false;
+    const step = () => {
+      const phrase = chars[index];
+      let delay = TYPE;
+      if (!deleting && count < phrase.length) {
+        count++;
+      } else if (!deleting) {
+        deleting = true; delay = PAUSE;
+      } else if (count > 0) {
+        count--; delay = DELETE;
+      } else {
+        deleting = false; index = (index + 1) % chars.length; delay = NEXT;
+        sr.textContent = prefix + phrases[index];
+      }
+      typed.textContent = phrase.slice(0, count).join('');
+      setTimeout(step, delay);
+    };
+    // Start typing once the line scrolls into view
+    const io = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) { io.disconnect(); step(); }
+    });
+    io.observe(el);
   });
 }
 
