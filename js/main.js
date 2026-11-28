@@ -130,6 +130,7 @@ function initActiveNavLinks() {
 function initMotion() {
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   initRollLabels();
+  initContactButton();
   initTypingLoop(reduce);
   initPennant();
   if (reduce) return;
@@ -180,6 +181,48 @@ function initRollLabels() {
     roll.children[1].textContent = label;
     textNode.replaceWith(roll);
   });
+}
+
+/* Contact button with hover card (after the "Contact Button" Framer component).
+   Added to the nav on every page; paths are resolved from main.js's own URL. */
+function initContactButton() {
+  const actions = document.querySelector('.nav-actions');
+  if (!actions || actions.querySelector('.contact-pop')) return;
+  const script = document.querySelector('script[src$="js/main.js"]');
+  const base = script ? script.getAttribute('src').replace(/js\/main\.js$/, '') : '';
+  const EMAIL = 'contact@ebenezerdreamstudio.com';
+  const arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>';
+  const badge = '<svg class="cp-badge" viewBox="0 0 29 29" aria-hidden="true"><path d="M18.38 0 20.749 3.666 25.113 3.88 25.334 8.244 29 10.613 27.011 14.5 29 18.38 25.334 20.749 25.12 25.113 20.756 25.334 18.387 29 14.5 27.011 10.62 29 8.251 25.334 3.887 25.12 3.666 20.756 0 18.387 1.989 14.5 0 10.62 3.666 8.251 3.88 3.887 8.244 3.666 10.613 0 14.5 1.989Z" fill="#000"/><path transform="translate(8.2 9.85)" d="M4.481 9.308 0 4.826 1.464 3.363 4.509 6.401 11.11 0 12.553 1.485Z" fill="#fff"/></svg>';
+
+  const pop = document.createElement('div');
+  pop.className = 'contact-pop';
+  pop.innerHTML = `
+    <a class="contact-pop-btn" href="mailto:${EMAIL}" aria-haspopup="true">
+      <span class="roll"><span>Contact</span><span aria-hidden="true">Let's Talk</span></span>${arrow}
+    </a>
+    <div class="contact-pop-card" role="group" aria-label="Contact Ebenezer Dream Studio">
+      <div class="cp-top">
+        <div class="cp-avatar"><img src="${base}assets/images/about-portrait.jpg" alt="" loading="lazy">${badge}</div>
+        <div class="cp-who">
+          <p class="cp-name"><span class="cp-dot" aria-hidden="true"></span>Ebenezer Dream Studio</p>
+          <p class="cp-role">App Development Studio</p>
+        </div>
+      </div>
+      <div class="cp-mail"><span>Email</span><a href="mailto:${EMAIL}">${EMAIL}</a></div>
+      <a class="cp-cta" href="${base}index.html#contact">Start a project ${arrow}</a>
+    </div>`;
+  actions.insertBefore(pop, actions.firstChild);
+
+  // Touch screens have no hover: the first tap opens the card instead of mailing
+  const btn = pop.querySelector('.contact-pop-btn');
+  btn.addEventListener('click', e => {
+    if (window.matchMedia('(hover: none)').matches && !pop.classList.contains('open')) {
+      e.preventDefault();
+      pop.classList.add('open');
+    }
+  });
+  document.addEventListener('click', e => { if (!pop.contains(e.target)) pop.classList.remove('open'); });
+  pop.addEventListener('keydown', e => { if (e.key === 'Escape') { pop.classList.remove('open'); btn.blur(); } });
 }
 
 /* Typing loop (after the TypingLoopText Framer component by Joviseo):
@@ -347,6 +390,19 @@ function initPennant() {
     render();
 
     items.forEach((item, i) => item.addEventListener('click', () => open(i)));
+    // Open on hover where a mouse is used (the component's "Open on: Hover" mode)
+    if (root.dataset.trigger !== 'click' && window.matchMedia('(hover: hover)').matches) {
+      items.forEach((item, i) => item.addEventListener('mouseenter', () => open(i)));
+    }
+    // Entrance: tabs and card rise in one after another when scrolled into view
+    items.forEach((item, i) => item.style.setProperty('--pn-i', i));
+    root.classList.add('pn-pre');
+    const io = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      root.classList.add('pn-in');
+      io.disconnect();
+    }, { threshold: 0.2 });
+    io.observe(root);
     root.addEventListener('keydown', e => {
       if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); open((on + 1) % n, true); }
       if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); open((on - 1 + n) % n, true); }
