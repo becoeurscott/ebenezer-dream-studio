@@ -45,11 +45,11 @@ npm run serve
 
 ## 📝 How to Add a New Project
 
-1. **Duplicate** `projects/sample-project.html`
+1. **Duplicate** an existing page, such as `projects/morrow-me.html`
 2. **Rename** to your project name (e.g., `projects/my-new-app.html`)
 3. **Update** the title, description, images, and content
 4. **Add a card** for it on `projects.html` and `index.html` (copy an existing card block)
-5. **Commit & push** — the site will auto-deploy
+5. **Commit & push** — the site updates at https://ebenezerdreamstudio.com within a minute or two (the server checks `main` every minute)
 
 ## 📱 How to Add a New App/Product Marketing Page
 
@@ -58,7 +58,7 @@ npm run serve
 3. **Update** `index.html` inside the folder with your title, description, screenshots, and download links.
 4. **Update** `privacy-policy.html`, `terms-and-conditions.html`, and `support.html` inside the folder with your app-specific legal and support info.
 5. **Add a card** for it on `products.html` and `index.html` linking to `products/my-cool-app/index.html`.
-6. **Commit & push** — the site will auto-deploy.
+6. **Commit & push** — the site updates at https://ebenezerdreamstudio.com within a minute or two (the server checks `main` every minute).
 
 ## 🎨 How to Customize
 
